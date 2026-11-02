@@ -178,14 +178,29 @@ namespace WebAppPoliMusicV2.DAL
                 {
                     string sentence = "SELECT [ID_USER] ,[USERNAME] ,[PASSWORD] ,[EMAIL], [BIRTHDAY], [USER_PHOTO],[USER_TYPE] " +
                         "FROM [TBL_USER] " +
-                        "WHERE [USERNAME] = @USERNAME AND [PASSWORD] = @PASSWORD";
+                        "WHERE [USERNAME] = @USERNAME AND UPPER([PASSWORD]) = UPPER(@PASSWORD)";
+
                     cmd.CommandText = sentence;
                     cmd.Parameters.AddWithValue("@USERNAME", login);
                     cmd.Parameters.AddWithValue("@PASSWORD", password);
                     cmd.Connection = con;
+
+                    System.Diagnostics.Debug.WriteLine("[DAL] Ejecutando query AuthenticateUser");
+                    System.Diagnostics.Debug.WriteLine("[DAL] Usuario: " + login);
+                    System.Diagnostics.Debug.WriteLine("[DAL] Hash a comparar: " + password);
+                    System.Diagnostics.Debug.WriteLine("[DAL] Query: " + sentence);
+
                     using (SqlDataAdapter sda = new SqlDataAdapter(cmd))
                     {
                         sda.Fill(dtUser);
+                        System.Diagnostics.Debug.WriteLine("[DAL] Filas encontradas: " + dtUser.Rows.Count);
+
+                        // Si se encontró usuario, mostrar el hash en BD
+                        if (dtUser.Rows.Count > 0)
+                        {
+                            System.Diagnostics.Debug.WriteLine("[DAL] Hash en BD: " + dtUser.Rows[0]["PASSWORD"].ToString());
+                        }
+
                         return dtUser;
                     }
                 }

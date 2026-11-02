@@ -1,0 +1,19 @@
+-- SCRIPT PARA VER ESTRUCTURA DE TABLAS RELEVANTES
+
+-- Estructura de TBL_SONG
+EXEC sp_help 'TBL_SONG';
+
+-- Estructura de TBL_TRACKLIST
+EXEC sp_help 'TBL_TRACKLIST';
+
+-- Estructura de TBL_ARTIST
+EXEC sp_help 'TBL_ARTIST';
+
+-- Estructura de TBL_ALBUM
+EXEC sp_help 'TBL_ALBUM';
+
+-- Ver algunos datos de ejemplo
+SELECT TOP 5 * FROM TBL_SONG;
+SELECT TOP 5 * FROM TBL_TRACKLIST;
+SELECT TOP 5 * FROM TBL_ARTIST;
+SELECT TOP 5 * FROM TBL_ALBUM;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Data;
 using System.Web.Security;
@@ -15,13 +15,20 @@ namespace WebAppPoliMusicV2
             if (!Page.IsPostBack)
             {
 #if DEBUG
-                txtLogin.Text = "roberth.jacome";
+                txtLogin.Text = "Roberth.Jacome";
                 txtPassword.Text = "12345678";
                 txtPassword.Attributes.Add("value", txtPassword.Text);
                 txtPassword.TextMode = TextBoxMode.Password;
 #endif
+                pnlMessage.Visible = false;
                 lblMessage.Text = string.Empty;
             }
+        }
+
+        private void ShowError(string message)
+        {
+            lblMessage.Text = message;
+            pnlMessage.Visible = true;
         }
 
         protected void BtnLogin_Click(object sender, EventArgs e)
@@ -31,10 +38,12 @@ namespace WebAppPoliMusicV2
 
             if (string.IsNullOrEmpty(login) || string.IsNullOrEmpty(password))
             {
-                lblMessage.Text = "Please, write a login/password.";
+                ShowError("Please, write a login/password.");
                 return;
             }
+
             password = Util.Hash.GeneratePasswordHash(password);
+
             DataTable dtUser = new BLL.User(strConnString).AuthenticateUser(login, password);
 
             if (dtUser != null && dtUser.Rows.Count > 0)
@@ -46,36 +55,26 @@ namespace WebAppPoliMusicV2
                 user.Email = dtUser.Rows[0]["EMAIL"].ToString();
                 user.Birthday = dtUser.Rows[0]["BIRTHDAY"].ToString();
                 user.UserType = Convert.ToInt32(dtUser.Rows[0]["USER_TYPE"]);
-                if (user.UserType == Util.Constants.ID_USER_NORMAL)
-                {
-                    Session[Util.Constants.USER] = user;
-                    FormsAuthentication.RedirectFromLoginPage(login, true);
-                    //Response.Redirect("~/Default.aspx", true);
-                }
-                else if (user.UserType == Util.Constants.ID_USER_ADMIN)
-                {
-                    Session[Util.Constants.USER] = user;
-                    FormsAuthentication.RedirectFromLoginPage(login, true);
-                    Response.Redirect("~/DesktopAdmin.aspx?uid=" + user.ID, true);
-                }
-                else
-                {
-                    lblMessage.Text = "Login/password incorrect, try again.";
-                    return;
-                }
+
+                // Guardar en sesión
+                Session[Util.Constants.USER] = user;
+
+                // Crear ticket de Forms Authentication
+                FormsAuthentication.SetAuthCookie(user.UserName, false);
+
+                // Redirigir (tanto normal como admin van a Song.aspx)
+                Response.Redirect("Song.aspx", false);
             }
             else
             {
-                lblMessage.Text = "Login/password incorrect, try again.";
+                ShowError("Login/password incorrect, try again.");
                 return;
             }
-            //#endif
-            lblMessage.Text = string.Empty;
         }
 
         protected void LinkButtonNewUser_Click(object sender, EventArgs e)
         {
-            Response.Redirect("SignUp.aspx", true);
+            Response.Redirect("SignUp.aspx", false);
         }
     }
 

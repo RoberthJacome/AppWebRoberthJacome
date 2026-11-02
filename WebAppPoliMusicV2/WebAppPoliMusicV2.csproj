@@ -67,13 +67,23 @@
     <Content Include="PlaylistImages\playlist4.png" />
     <Content Include="PlaylistImages\playlist5.png" />
     <Content Include="SignUp.aspx" />
+    <Content Include="Song.aspx" />
     <Content Include="SongFiles\bensound-adventure.mp3" />
+    <Content Include="SQL_Check_Connection.sql" />
+    <Content Include="SQL_Diagnostico_Autenticacion.sql" />
+    <Content Include="SQL_Reset_Password.sql" />
+    <Content Include="SQL_Update_Password_CORRECT.sql" />
+    <Content Include="SQL_Update_Password_FINAL.sql" />
+    <Content Include="SQL_Verificar_Estructura.sql" />
+    <Content Include="SQL_Ver_Estructura_Tablas.sql" />
     <Content Include="UserImages\default.jpg" />
     <Content Include="UserImages\root.png" />
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BLL\Song.cs" />
     <Compile Include="BLL\User.cs" />
+    <Compile Include="DAL\Song.cs" />
     <Compile Include="DAL\User.cs" />
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
@@ -86,6 +96,7 @@
     <Compile Include="FileManagement.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Helpers\JsonHelper.cs" />
     <Compile Include="Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -107,6 +118,13 @@
     </Compile>
     <Compile Include="SignUp.aspx.designer.cs">
       <DependentUpon>SignUp.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Song.aspx.cs">
+      <DependentUpon>Song.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Song.aspx.designer.cs">
+      <DependentUpon>Song.aspx</DependentUpon>
     </Compile>
     <Compile Include="Util\Constants.cs" />
     <Compile Include="Util\Hash.cs" />

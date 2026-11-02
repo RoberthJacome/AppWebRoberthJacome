@@ -2,4 +2,10 @@
   <Folder Name="/WebAppPoliMusicV2_ASPX_F2.0/">
     <Project Path="WebAppPoliMusicV2/WebAppPoliMusicV2.csproj" Id="d20eb8e3-600c-4dde-a4f4-2ae6b9f64159" />
   </Folder>
+  <Folder Name="/WebAppPoliMusicV3_ASPX_F4.8_NLAYER/">
+    <Project Path="BLL.PoliMusicV3/BLL.PoliMusicV3.csproj" Id="9e12c73b-2422-4b8f-91b1-7e3f6e0ab113" />
+    <Project Path="DAL.PoliMusicV3/DAL.PoliMusicV3.csproj" Id="71c7795a-59f5-4192-92ab-6475f065a76e" />
+    <Project Path="EntityLayer.PoliMusicV3/EntityLayer.PoliMusicV3.csproj" Id="56e75203-3741-43e6-a32a-8c58d96e34a1" />
+    <Project Path="WebAppPoliMusicV3/WebAppPoliMusicV3.csproj" Id="ecb1989b-2567-4c53-adc7-028a877056c6" />
+  </Folder>
 </Solution>

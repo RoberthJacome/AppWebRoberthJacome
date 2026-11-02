@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using System.Configuration;
-using System.Globalization;
+using System.Data;
 using System.Text.RegularExpressions;
+using System.Globalization;
+using System.Web.Security;
 
 namespace WebAppPoliMusicV2
 {
@@ -9,7 +11,17 @@ namespace WebAppPoliMusicV2
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Page.IsPostBack)
+            {
+                frmConfirmation.Visible = false;
+            }
+        }
 
+        private void ShowError(string message)
+        {
+            lblMessage.Text = message;
+            frmConfirmation.Visible = true;
+            frmConfirmation.CssClass = "error-message";
         }
 
         protected void btnSumbit_Click(object sender, EventArgs e)
@@ -17,17 +29,17 @@ namespace WebAppPoliMusicV2
             string messageValidations = string.Empty;
             string userName = txtUserName.Text;
             string password = txtPassword.Text;
+            string confirmPassword = txtConfirmPassword.Text;
             string email = txtEmail.Text;
             string birthday = string.Empty;
             if (txtBirthDate.Text != string.Empty)
             {
                 DateTime d;
-                if (DateTime.TryParseExact(txtBirthDate.Text, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d))
+                if (DateTime.TryParseExact(txtBirthDate.Text, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out d))
                 {
                     birthday = d.ToString("yyyy-MM-dd");
                 }
             }
-            string photoName = fupPhoto.FileName;
             int type = Util.Constants.ID_USER_NORMAL;
 
             string newImageName = userName.Replace(" ", string.Empty);
@@ -45,18 +57,24 @@ namespace WebAppPoliMusicV2
             user.Photo = newFileNameWithExtension;
 
             string strConnString = ConfigurationManager.ConnectionStrings["BDD_PoliMusicConnectionString"].ConnectionString;
-            messageValidations = UserFieldsRequiredValidations(user);
+
+            // Validaciones de campos requeridos
+            messageValidations = UserFieldsRequiredValidations(user, confirmPassword);
             if (messageValidations != string.Empty)
             {
-                lblMessage.Text = messageValidations;
+                ShowError(messageValidations);
                 return;
             }
+
+            // Validaciones de duplicados
             messageValidations = new BLL.User(strConnString).ValidationsDuplicated(user);
             if (messageValidations != string.Empty)
             {
-                lblMessage.Text = messageValidations;
+                ShowError(messageValidations);
                 return;
             }
+
+            // Guardar imagen
             if (fupPhoto.HasFile)
             {
                 messageValidations = new FileManagement().SaveImageOnServer(fupPhoto, strImageFolder, newImageName);
@@ -68,14 +86,27 @@ namespace WebAppPoliMusicV2
             }
             if (messageValidations != string.Empty)
             {
-                lblMessage.Text = messageValidations;
+                ShowError(messageValidations);
                 return;
             }
+
+            // Hashear contraseña y guardar
             user.Password = Util.Hash.GeneratePasswordHash(password);
             new BLL.User(strConnString).Save(user);
-            lblMessage.Text = "User registered successfully!. Please go to login page.";
+
+            // Auto-login después del registro: obtener el usuario recién creado
+            DataTable dtUser = new BLL.User(strConnString).AuthenticateUser(user.UserName, user.Password);
+            if (dtUser != null && dtUser.Rows.Count > 0)
+            {
+                user.ID = Convert.ToInt32(dtUser.Rows[0]["ID_USER"]);
+            }
+
+            Session[Util.Constants.USER] = user;
+            FormsAuthentication.SetAuthCookie(user.UserName, false);
+            Response.Redirect("Song.aspx", false);
         }
-        public string UserFieldsRequiredValidations(Entities.User user)
+
+        public string UserFieldsRequiredValidations(Entities.User user, string confirmPassword)
         {
             if (user.UserName == string.Empty)
             {
@@ -89,38 +120,22 @@ namespace WebAppPoliMusicV2
             {
                 return "Password is required!";
             }
+            if (user.Password != confirmPassword)
+            {
+                return "Passwords do not match!";
+            }
             if (!IsValidEmail(user.Email))
             {
                 return "Email is not valid!";
             }
             return string.Empty;
         }
+
         public static bool IsValidEmail(string email)
         {
             if (email == string.Empty || email.Replace(" ", "") == string.Empty)
                 return false;
 
-            try
-            {
-                // Normalize the domain
-                email = Regex.Replace(email, @"(@)(.+)$", DomainMapper, RegexOptions.None);
-
-                // Examines the domain part of the email and normalizes it.
-                string DomainMapper(Match match)
-                {
-                    // Use IdnMapping class to convert Unicode domain names.
-                    var idn = new IdnMapping();
-
-                    // Pull out and process domain name (throws ArgumentException on invalid)
-                    string domainName = idn.GetAscii(match.Groups[2].Value);
-
-                    return match.Groups[1].Value + domainName;
-                }
-            }
-            catch (Exception)
-            {
-                return false;
-            }
             try
             {
                 return Regex.IsMatch(email,

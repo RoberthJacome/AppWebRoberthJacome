@@ -23,3 +23,4 @@ Desktop.ini
 # OPCIONAL: descomenta si no quieres subir los mp3 (pesan y Bensound limita su redistribución).
 # LEEME.txt se sube igual para que la carpeta songFiles exista en el repo.
 # webapppolimusicv1_asp/songFiles/*.mp3
+/packages
